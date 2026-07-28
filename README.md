@@ -29,7 +29,7 @@ Due to Apple requiring an Apple Developer Account (**$99/year**) to distribute s
    - 🍏 [Expo Go on App Store (iOS)](https://apps.apple.com/app/expo-go/id982107779)
    - 🤖 [Expo Go on Google Play (Android)](https://play.google.com/store/apps/details?id=host.exp.exponent)
 
-2. **Scan the QR Code** below using your phone's camera (or open the [Expo Cloud Link](https://expo.dev/accounts/oske/projects/photo-declutter-app/updates/1e3f1051-0bb5-459a-8e01-bb1366562f85)):
+2. **Scan the Universal QR Code** below using your phone's camera (or open the deep-link [`exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267`](exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267)):
 
 <p align="center">
   <img src="./assets/images/expo-qr-code.png" alt="Scan Expo Go QR Code" width="280" />
