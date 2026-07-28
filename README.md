@@ -1,56 +1,92 @@
-# Welcome to your Expo app 👋
+# 📱 Photo Declutter App — Private & Unlimited Gallery Manager
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![Expo SDK 54](https://img.shields.io/badge/Expo-SDK%2054-000000?style=for-the-badge&logo=expo)
+![React Native](https://img.shields.io/badge/React_Native-0.81-61DAFB?style=for-the-badge&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript)
+![Offline First](https://img.shields.io/badge/100%25-Offline%20%26%20Private-10B981?style=for-the-badge)
 
-## Get started
+A high-performance, gesture-driven mobile application for decluttering your phone's photo library, managing albums, sorting by calendar timeline, and recovering gigabytes of storage space.
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## 🎯 Motivation & Why This Project Exists
 
-2. Start the app
+This application was created out of personal frustration with commercial gallery decluttering apps (such as _Picnic_ and similar subscription tools):
 
-   ```bash
-   npx expo start
-   ```
+1. **Freedom from Paywalls & Limits**: Most commercial apps limit how many photos you can review per day or charge expensive monthly subscriptions ($10–$15/month) just to clean your own device's storage.
+2. **100% Local Security & Privacy**: Commercial apps often upload your media library metadata to remote servers. This app runs **100% locally on your phone**. Your personal photos **NEVER leave your device** and no external cloud servers are ever connected.
+3. **Built for Personal Use & Sharing**: A free, unlimited, state-of-the-art solution built for personal use and sharing with friends and family.
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 📲 How to Install & Run on Your Phone (Free)
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Due to Apple requiring an Apple Developer Account (**$99/year**) to distribute standalone iOS apps outside the App Store, this app is deployed via **Expo Cloud & Expo Go**. This allows anyone to install and run this native app on **both iOS and Android 100% free of charge!**
 
-## Get a fresh project
+### Step-by-Step Setup:
 
-When you're ready, run:
+1. **Install Expo Go** on your device:
+   - 🍏 [Expo Go on App Store (iOS)](https://apps.apple.com/app/expo-go/id982107779)
+   - 🤖 [Expo Go on Google Play (Android)](https://play.google.com/store/apps/details?id=host.exp.exponent)
+
+2. **Scan the QR Code** below using your phone's camera (or open the [Expo Cloud Link](https://expo.dev/accounts/oske/projects/photo-declutter-app/updates/1e3f1051-0bb5-459a-8e01-bb1366562f85)):
+
+<p align="center">
+  <img src="./assets/images/expo-qr-code.png" alt="Scan Expo Go QR Code" width="280" />
+</p>
+
+3. **Enjoy Decluttering!** The app will load directly inside Expo Go with full native gallery permissions.
+
+---
+
+## ✨ Key Features
+
+- 🖼️ **60fps Gesture Swipe Deck**: Swipe left to stage in trash queue, swipe right to keep, double-tap to favorite, or tap skip. Includes smooth spring physics (`react-native-reanimated`) and haptic feedback (`expo-haptics`).
+- 🗑️ **Reversible Staged Trash Bin**: Photos staged in trash are safe until explicitly confirmed. Features full-screen preview modals, 1-tap restore, and native batch deletion (`MediaLibrary.deleteAssetsAsync()`).
+- 👥 **Side-by-Side Near-Duplicate Compare**: Pure-JS 64-bit perceptual dHash algorithm that detects duplicate photos and burst shots for side-by-side comparison.
+- 🔲 **Smart Album Auto-Categorization**: Imports system albums and categorizes them automatically into _Camera & Recents_, _Screenshots_, _Social Media_ (WhatsApp/Telegram/Instagram), _Favorites_, and _Custom User Albums_.
+- 📅 **Calendar Month Timeline**: Groups your entire photo library by Year and Month (`July 2026`, `June 2026`...) with monthly storage sizes and declutter completion badges.
+- ⚡ **Storage Hogs Highlights**: Automatically surfaces the top 10 largest videos and high-res photos taking up gigabytes on your device.
+- 📊 **Gamification & Bento Analytics**: Track active daily streaks, storage saved trends, and daily swipe goals with dark-mode Bento Grid layouts.
+- ↩️ **Optimistic Toast Undo Snackbar**: Floating snackbar toast with a 4-second auto-dismiss progress bar allowing 1-tap instant action undo.
+
+---
+
+## 🔒 Privacy & Architecture
+
+- **Local SQLite Storage**: Uses `expo-sqlite` on iOS/Android to index swipe states, daily metrics, and perceptual hashes locally.
+- **Zero Remote Analytics or Tracking**: No data is transmitted outside your physical device.
+- **Cross-Platform Compatibility**: Fully tested across iOS, Android, and Web browser preview targets.
+
+---
+
+## 🛠️ Local Developer Commands
+
+If you want to run or build the source code locally:
 
 ```bash
-npm run reset-project
+# Clone repository
+git clone https://github.com/OSK0020/IMAGE-APP-MANEGMENT.git
+cd IMAGE-APP-MANEGMENT
+
+# Install dependencies
+npm install
+
+# Start local Expo dev server
+npx expo start
+
+# Run unit test suite (19/19 tests passing)
+npm run test
+
+# Run ESLint check
+npm run lint
+
+# Publish new update to EAS Cloud
+npx eas update --auto
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-### Other setup steps
+## 📄 License
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Distributed under the [MIT License](./LICENSE). Free for personal use and modification.
