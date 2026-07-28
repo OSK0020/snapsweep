@@ -1,0 +1,78 @@
+import { Redirect, Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { getExpoDatabase } from '../db/expoAdapter';
+import { initializeSchema } from '../db/schema';
+import { usePhotoPermissions } from '../hooks/usePhotoPermissions';
+
+export default function RootLayout() {
+  const { status, onboardingComplete } = usePhotoPermissions();
+  const [dbReady, setDbReady] = useState(false);
+
+  useEffect(() => {
+    async function setupDb() {
+      try {
+        const db = await getExpoDatabase();
+        await initializeSchema(db);
+        setDbReady(true);
+      } catch (err) {
+        console.error('Failed to initialize database:', err);
+        setDbReady(true);
+      }
+    }
+    setupDb();
+  }, []);
+
+  if (!dbReady || onboardingComplete === null) {
+    return (
+      <GestureHandlerRootView style={styles.root}>
+        <SafeAreaProvider style={styles.loadingContainer}>
+          <View style={styles.loadingInner}>
+            <ActivityIndicator size="large" color="#0EA5E9" />
+          </View>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    );
+  }
+
+  const isAccessGranted = status === 'granted' || status === 'limited';
+  const shouldShowOnboarding = !onboardingComplete || !isAccessGranted;
+
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider style={styles.container}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0F172A' } }}>
+          <Stack.Screen name="(onboarding)" />
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+        {shouldShowOnboarding ? (
+          <Redirect href="/(onboarding)/welcome" />
+        ) : (
+          <Redirect href="/(tabs)" />
+        )}
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: '#0F172A',
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#0F172A',
+  },
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: '#0F172A',
+  },
+  loadingInner: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
