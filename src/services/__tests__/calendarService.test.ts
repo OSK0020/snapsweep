@@ -1,6 +1,12 @@
 import { groupPhotosByMonth } from '../calendarService';
 import { PhotoAsset } from '../../types/photo';
 
+jest.mock('../../db/expoAdapter', () => ({
+  getExpoDatabase: jest.fn().mockResolvedValue({
+    getAllAsync: jest.fn().mockResolvedValue([{ asset_id: 'p1' }]),
+  }),
+}));
+
 describe('calendarService Unit Tests', () => {
   const sampleAssets: PhotoAsset[] = [
     {
@@ -44,13 +50,15 @@ describe('calendarService Unit Tests', () => {
     },
   ];
 
-  test('groupPhotosByMonth accurately aggregates photos by Year and Month', () => {
-    const groups = groupPhotosByMonth(sampleAssets);
+  test('groupPhotosByMonth accurately aggregates photos by Year and Month', async () => {
+    const groups = await groupPhotosByMonth(sampleAssets);
     expect(groups.length).toBe(2);
 
     const julyGroup = groups.find((g) => g.yearMonth === '2026-07');
     expect(julyGroup).toBeDefined();
     expect(julyGroup?.totalAssets).toBe(2);
+    expect(julyGroup?.reviewedCount).toBe(1);
+    expect(julyGroup?.percentDecluttered).toBe(50);
     expect(julyGroup?.displayMonth).toBe('July 2026');
 
     const juneGroup = groups.find((g) => g.yearMonth === '2026-06');

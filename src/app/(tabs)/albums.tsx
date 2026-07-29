@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CategorizedAlbum, fetchDeviceAlbums } from '../../services/albumService';
 import { useSwipeStore } from '../../store/useSwipeStore';
 
+import { SkeletonLoader } from '../../components/ui/SkeletonLoader';
+
 export default function AlbumsScreen() {
   const router = useRouter();
   const { setFilter } = useSwipeStore();
@@ -72,9 +74,13 @@ export default function AlbumsScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.loadingBox}>
-          <ActivityIndicator size="large" color="#0EA5E9" />
-          <Text style={styles.loadingText}>Importing photo albums…</Text>
+        <View style={styles.skeletonGrid}>
+          {[1, 2, 3, 4].map((key) => (
+            <View key={key} style={styles.skeletonCard}>
+              <SkeletonLoader height={140} borderRadius={16} />
+              <SkeletonLoader height={20} width="70%" borderRadius={6} style={{ marginTop: 8 }} />
+            </View>
+          ))}
         </View>
       ) : (
         <FlatList
@@ -188,5 +194,15 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.85,
     transform: [{ scale: 0.98 }],
+  },
+  skeletonGrid: {
+    padding: 16,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  skeletonCard: {
+    width: '48%',
+    marginRight: '4%',
+    marginBottom: 16,
   },
 });

@@ -6,6 +6,8 @@ import { SwipeActionRow, TrashQueueRow } from '../db/schema';
 import { filterAssets, FilterType } from '../services/filterEngine';
 import { PhotoAsset, SwipeActionType } from '../types/photo';
 
+import { fetchPaginatedPhotos } from '../services/mediaLibrary';
+
 export interface SwipeHistoryItem {
   action: SwipeActionRow;
   asset: PhotoAsset;
@@ -19,13 +21,17 @@ export interface SwipeStoreState {
   filter: FilterType;
   history: SwipeHistoryItem[];
   sessionId: string;
+  endCursor: string | null;
+  hasNextPage: boolean;
+  isLoadingMore: boolean;
   stats: {
     kept: number;
     trashed: number;
     favorited: number;
     swipes: number;
   };
-  setAssets: (assets: PhotoAsset[]) => void;
+  setAssets: (assets: PhotoAsset[], endCursor?: string | null, hasNextPage?: boolean) => void;
+  loadMoreAssets: () => Promise<void>;
   setFilter: (filter: FilterType) => void;
   swipeRight: (asset: PhotoAsset) => Promise<void>;
   swipeLeft: (asset: PhotoAsset) => Promise<void>;
@@ -41,6 +47,9 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
   filter: 'all',
   history: [],
   sessionId: `session_${Date.now()}`,
+  endCursor: null,
+  hasNextPage: false,
+  isLoadingMore: false,
   stats: {
     kept: 0,
     trashed: 0,
@@ -48,14 +57,50 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
     swipes: 0,
   },
 
-  setAssets: (assets: PhotoAsset[]) => {
+  setAssets: (assets: PhotoAsset[], endCursor: string | null = null, hasNextPage = false) => {
     const activeFilter = get().filter;
     const filtered = filterAssets(assets, activeFilter);
     set({
       rawAssets: assets,
       filteredAssets: filtered,
       currentIndex: 0,
+      endCursor,
+      hasNextPage,
+      isLoadingMore: false,
     });
+  },
+
+  loadMoreAssets: async () => {
+    const { hasNextPage, endCursor, isLoadingMore, rawAssets, filter: activeFilter } = get();
+    if (!hasNextPage || isLoadingMore || !endCursor) return;
+
+    set({ isLoadingMore: true });
+    try {
+      const result = await fetchPaginatedPhotos(50, endCursor);
+      const existingIds = new Set(rawAssets.map((a) => a.id));
+      const newAssets = result.assets.filter((a) => !existingIds.has(a.id));
+
+      if (newAssets.length > 0) {
+        const updatedRaw = [...rawAssets, ...newAssets];
+        const updatedFiltered = filterAssets(updatedRaw, activeFilter);
+        set({
+          rawAssets: updatedRaw,
+          filteredAssets: updatedFiltered,
+          endCursor: result.endCursor,
+          hasNextPage: result.hasNextPage,
+          isLoadingMore: false,
+        });
+      } else {
+        set({
+          endCursor: result.endCursor,
+          hasNextPage: result.hasNextPage,
+          isLoadingMore: false,
+        });
+      }
+    } catch (err) {
+      console.warn('Failed to load more assets:', err);
+      set({ isLoadingMore: false });
+    }
   },
 
   setFilter: (newFilter: FilterType) => {
@@ -272,6 +317,9 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
     set({
       currentIndex: 0,
       history: [],
+      endCursor: null,
+      hasNextPage: false,
+      isLoadingMore: false,
       stats: {
         kept: 0,
         trashed: 0,

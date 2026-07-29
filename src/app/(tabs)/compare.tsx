@@ -1,10 +1,19 @@
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getExpoDatabase } from '../../db/expoAdapter';
 import { DuplicateGroupRow } from '../../db/schema';
 import { fetchPaginatedPhotos } from '../../services/mediaLibrary';
+import { formatBytes } from '../../services/trashService';
 import { PhotoAsset } from '../../types/photo';
 
 interface LoadedDuplicatePair {
@@ -16,6 +25,7 @@ interface LoadedDuplicatePair {
 export default function CompareScreen() {
   const [pairs, setPairs] = useState<LoadedDuplicatePair[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedAsset, setSelectedAsset] = useState<PhotoAsset | null>(null);
 
   const loadDuplicateGroups = useCallback(async () => {
     setLoading(true);
@@ -80,12 +90,12 @@ export default function CompareScreen() {
         {/* Side-by-side Viewer */}
         <View style={styles.sideBySideViewer}>
           {/* Slot A */}
-          <View style={styles.slot}>
+          <Pressable style={styles.slot} onPress={() => assetA && setSelectedAsset(assetA)}>
             {assetA ? (
               <>
                 <Image source={{ uri: assetA.uri }} style={styles.slotImage} contentFit="cover" />
                 <Text style={styles.slotMeta}>
-                  {assetA.width}×{assetA.height}
+                  {assetA.width}×{assetA.height} • {formatBytes(assetA.fileSizeBytes || 2500000)}
                 </Text>
               </>
             ) : (
@@ -93,15 +103,15 @@ export default function CompareScreen() {
                 <Text style={styles.emptySlotText}>Photo A</Text>
               </View>
             )}
-          </View>
+          </Pressable>
 
           {/* Slot B */}
-          <View style={styles.slot}>
+          <Pressable style={styles.slot} onPress={() => assetB && setSelectedAsset(assetB)}>
             {assetB ? (
               <>
                 <Image source={{ uri: assetB.uri }} style={styles.slotImage} contentFit="cover" />
                 <Text style={styles.slotMeta}>
-                  {assetB.width}×{assetB.height}
+                  {assetB.width}×{assetB.height} • {formatBytes(assetB.fileSizeBytes || 2500000)}
                 </Text>
               </>
             ) : (
@@ -109,7 +119,7 @@ export default function CompareScreen() {
                 <Text style={styles.emptySlotText}>Photo B</Text>
               </View>
             )}
-          </View>
+          </Pressable>
         </View>
 
         {/* Resolution Action Buttons */}
@@ -186,6 +196,63 @@ export default function CompareScreen() {
           contentContainerStyle={styles.listContainer}
         />
       )}
+
+      {/* Enlarged Photo Viewer & EXIF Metadata Inspector Modal */}
+      <Modal
+        visible={Boolean(selectedAsset)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelectedAsset(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <SafeAreaView style={styles.modalContainer}>
+            <Pressable style={styles.closeButton} onPress={() => setSelectedAsset(null)}>
+              <Text style={styles.closeButtonText}>✕ Close</Text>
+            </Pressable>
+
+            {selectedAsset && (
+              <View style={styles.modalContent}>
+                <Image
+                  source={{ uri: selectedAsset.uri }}
+                  style={styles.modalImage}
+                  contentFit="contain"
+                />
+
+                {/* EXIF Metadata Sheet */}
+                <View style={styles.exifSheet}>
+                  <Text style={styles.exifTitle}>EXIF Photo Details</Text>
+                  <View style={styles.exifGrid}>
+                    <View style={styles.exifPill}>
+                      <Text style={styles.exifPillLabel}>Resolution</Text>
+                      <Text style={styles.exifPillValue}>
+                        {selectedAsset.width} × {selectedAsset.height}
+                      </Text>
+                    </View>
+                    <View style={styles.exifPill}>
+                      <Text style={styles.exifPillLabel}>Est. Size</Text>
+                      <Text style={styles.exifPillValue}>
+                        {formatBytes(selectedAsset.fileSizeBytes || 2500000)}
+                      </Text>
+                    </View>
+                    <View style={styles.exifPill}>
+                      <Text style={styles.exifPillLabel}>Date</Text>
+                      <Text style={styles.exifPillValue}>
+                        {new Date(selectedAsset.creationDate).toLocaleDateString()}
+                      </Text>
+                    </View>
+                    <View style={styles.exifPill}>
+                      <Text style={styles.exifPillLabel}>Type</Text>
+                      <Text style={styles.exifPillValue}>
+                        {selectedAsset.isScreenshot ? 'Screenshot' : selectedAsset.type}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            )}
+          </SafeAreaView>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -342,5 +409,78 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+  },
+  modalContainer: {
+    flex: 1,
+    padding: 16,
+    justifyContent: 'space-between',
+  },
+  closeButton: {
+    alignSelf: 'flex-end',
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  closeButtonText: {
+    color: '#F8FAFC',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  modalContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 16,
+    marginVertical: 16,
+  },
+  modalImage: {
+    width: '100%',
+    flex: 1,
+    borderRadius: 16,
+  },
+  exifSheet: {
+    width: '100%',
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#334155',
+    gap: 12,
+  },
+  exifTitle: {
+    color: '#F8FAFC',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  exifGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  exifPill: {
+    flex: 1,
+    minWidth: '45%',
+    backgroundColor: '#0F172A',
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  exifPillLabel: {
+    color: '#94A3B8',
+    fontSize: 11,
+    marginBottom: 2,
+  },
+  exifPillValue: {
+    color: '#38BDF8',
+    fontSize: 13,
+    fontWeight: '700',
   },
 });

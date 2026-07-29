@@ -10,29 +10,59 @@ interface TrashGridCellProps {
   item: StagedTrashItem;
   onPressItem: (item: StagedTrashItem) => void;
   onRestoreItem: (assetId: string) => void;
+  isSelectMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: (assetId: string) => void;
+  onLongPressItem?: (item: StagedTrashItem) => void;
 }
 
-export function TrashGridCell({ item, onPressItem, onRestoreItem }: TrashGridCellProps) {
+export function TrashGridCell({
+  item,
+  onPressItem,
+  onRestoreItem,
+  isSelectMode = false,
+  isSelected = false,
+  onToggleSelect,
+  onLongPressItem,
+}: TrashGridCellProps) {
   const uri = item.asset?.uri || `ph://${item.assetId}`;
   const formattedSize = formatBytes(item.fileSizeBytes || 2500000);
 
+  const handleCellPress = () => {
+    if (isSelectMode && onToggleSelect) {
+      onToggleSelect(item.assetId);
+    } else {
+      onPressItem(item);
+    }
+  };
+
   return (
-    <View style={styles.gridItem}>
-      <Pressable style={styles.pressableContainer} onPress={() => onPressItem(item)}>
+    <View style={[styles.gridItem, isSelected && styles.selectedGridItem]}>
+      <Pressable
+        style={styles.pressableContainer}
+        onPress={handleCellPress}
+        onLongPress={() => onLongPressItem && onLongPressItem(item)}
+      >
         <Image source={{ uri }} style={styles.thumbnail} contentFit="cover" transition={150} />
 
         <View style={styles.sizeBadge}>
           <Text style={styles.sizeBadgeText}>{formattedSize}</Text>
         </View>
 
-        <Pressable
-          style={({ pressed }) => [styles.restoreButton, pressed && styles.pressed]}
-          onPress={() => onRestoreItem(item.assetId)}
-          accessibilityRole="button"
-          accessibilityLabel="Restore photo from trash"
-        >
-          <Text style={styles.restoreIcon}>↩️</Text>
-        </Pressable>
+        {isSelectMode ? (
+          <View style={[styles.selectBadge, isSelected && styles.selectedBadge]}>
+            <Text style={styles.selectBadgeText}>{isSelected ? '✓' : ''}</Text>
+          </View>
+        ) : (
+          <Pressable
+            style={({ pressed }) => [styles.restoreButton, pressed && styles.pressed]}
+            onPress={() => onRestoreItem(item.assetId)}
+            accessibilityRole="button"
+            accessibilityLabel="Restore photo from trash"
+          >
+            <Text style={styles.restoreIcon}>↩️</Text>
+          </Pressable>
+        )}
       </Pressable>
     </View>
   );
@@ -88,5 +118,31 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  selectedGridItem: {
+    borderColor: '#0EA5E9',
+    borderWidth: 2,
+  },
+  selectBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    backgroundColor: 'rgba(15, 23, 42, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  selectedBadge: {
+    backgroundColor: '#0EA5E9',
+    borderColor: '#0EA5E9',
+  },
+  selectBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
   },
 });

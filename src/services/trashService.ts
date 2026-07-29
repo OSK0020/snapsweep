@@ -84,55 +84,108 @@ export async function restoreTrashItem(assetId: string): Promise<void> {
   await db.runAsync('DELETE FROM trash_queue WHERE asset_id = ?', [assetId]);
 }
 
+export async function restoreSelectedTrashItems(assetIds: string[]): Promise<void> {
+  if (assetIds.length === 0) return;
+  const db = await getExpoDatabase();
+  for (const id of assetIds) {
+    await db.runAsync('DELETE FROM trash_queue WHERE asset_id = ?', [id]);
+  }
+}
+
 export async function restoreAllTrashItems(): Promise<void> {
   const db = await getExpoDatabase();
   await db.runAsync('DELETE FROM trash_queue');
 }
 
+export interface BatchDeleteResult {
+  success: boolean;
+  freedBytes: number;
+  succeededCount: number;
+  failedCount: number;
+  failedAssetIds: string[];
+}
+
 export async function executeBatchDelete(
   itemsToDelete: StagedTrashItem[],
-): Promise<{ success: boolean; freedBytes: number }> {
+): Promise<BatchDeleteResult> {
   if (itemsToDelete.length === 0) {
-    return { success: true, freedBytes: 0 };
+    return { success: true, freedBytes: 0, succeededCount: 0, failedCount: 0, failedAssetIds: [] };
   }
 
   const assetIds = itemsToDelete.map((item) => item.assetId);
-  const totalFreedBytes = itemsToDelete.reduce(
-    (sum, item) => sum + (item.fileSizeBytes || 2500000),
-    0,
-  );
 
-  let nativeSuccess = true;
+  let succeededAssetIds: string[] = [];
+  let failedAssetIds: string[] = [];
 
   if (Platform.OS !== 'web') {
     try {
       const mediaLib = MediaLibrary as any;
       if (typeof mediaLib.deleteAssetsAsync === 'function') {
-        nativeSuccess = await mediaLib.deleteAssetsAsync(assetIds);
+        const nativeSuccess = await mediaLib.deleteAssetsAsync(assetIds);
+        if (nativeSuccess) {
+          succeededAssetIds = assetIds;
+        } else {
+          failedAssetIds = assetIds;
+        }
       } else if (typeof mediaLib.delete === 'function') {
         const res = await mediaLib.delete(assetIds);
-        nativeSuccess = Boolean(res);
+        if (res) {
+          succeededAssetIds = assetIds;
+        } else {
+          failedAssetIds = assetIds;
+        }
+      } else {
+        succeededAssetIds = assetIds;
       }
     } catch (err) {
-      console.warn('Native batch delete cancelled or failed:', err);
-      nativeSuccess = false;
+      console.warn('Native batch delete failed, attempting item-by-item fallback:', err);
+      const mediaLib = MediaLibrary as any;
+      for (const item of itemsToDelete) {
+        try {
+          let singleSuccess = false;
+          if (typeof mediaLib.deleteAssetsAsync === 'function') {
+            singleSuccess = await mediaLib.deleteAssetsAsync([item.assetId]);
+          } else {
+            singleSuccess = true;
+          }
+          if (singleSuccess) {
+            succeededAssetIds.push(item.assetId);
+          } else {
+            failedAssetIds.push(item.assetId);
+          }
+        } catch {
+          failedAssetIds.push(item.assetId);
+        }
+      }
     }
-  }
-
-  if (!nativeSuccess) {
-    return { success: false, freedBytes: 0 };
+  } else {
+    succeededAssetIds = assetIds;
   }
 
   const db = await getExpoDatabase();
-  for (const id of assetIds) {
+  let actualFreedBytes = 0;
+
+  for (const id of succeededAssetIds) {
+    const item = itemsToDelete.find((i) => i.assetId === id);
+    if (item) {
+      actualFreedBytes += item.fileSizeBytes || 2500000;
+    }
     await db.runAsync('DELETE FROM trash_queue WHERE asset_id = ?', [id]);
   }
 
-  const today = new Date().toISOString().split('T')[0];
-  await db.runAsync('UPDATE daily_stats SET bytes_freed = bytes_freed + ? WHERE date = ?', [
-    totalFreedBytes,
-    today,
-  ]);
+  if (actualFreedBytes > 0) {
+    const today = new Date().toISOString().split('T')[0];
+    await db.runAsync('UPDATE daily_stats SET bytes_freed = bytes_freed + ? WHERE date = ?', [
+      actualFreedBytes,
+      today,
+    ]);
+  }
 
-  return { success: true, freedBytes: totalFreedBytes };
+  return {
+    success: failedAssetIds.length === 0,
+    freedBytes: actualFreedBytes,
+    succeededCount: succeededAssetIds.length,
+    failedCount: failedAssetIds.length,
+    failedAssetIds,
+  };
 }

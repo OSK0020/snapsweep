@@ -27,8 +27,9 @@ export function mapMediaAsset(asset: MediaLibrary.Asset): PhotoAsset {
     modificationDate: asset.modificationTime || Date.now(),
     fileSizeBytes: null,
     isScreenshot: isScreenshotHeuristic(asset),
-    isFavoriteNative: false,
+    isFavoriteNative: Boolean((asset as any).isFavorite),
     albumIds: [],
+    isNetworkAsset: Boolean((asset as any).isNetworkAsset),
   };
 }
 

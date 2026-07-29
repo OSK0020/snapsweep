@@ -73,17 +73,19 @@ export function CardStack({ assets, currentIndex }: CardStackProps) {
       const isLeftSwipe =
         translateX.value < -SWIPE_THRESHOLD || event.velocityX < -VELOCITY_THRESHOLD;
 
+      const springConfig = { damping: 18, mass: 0.8, stiffness: 120, velocity: event.velocityX };
+
       if (isRightSwipe) {
-        translateX.value = withSpring(SCREEN_WIDTH * 1.5, { velocity: event.velocityX }, () => {
+        translateX.value = withSpring(SCREEN_WIDTH * 1.5, springConfig, () => {
           handleSwipeComplete('right');
         });
       } else if (isLeftSwipe) {
-        translateX.value = withSpring(-SCREEN_WIDTH * 1.5, { velocity: event.velocityX }, () => {
+        translateX.value = withSpring(-SCREEN_WIDTH * 1.5, springConfig, () => {
           handleSwipeComplete('left');
         });
       } else {
-        translateX.value = withSpring(0);
-        translateY.value = withSpring(0);
+        translateX.value = withSpring(0, { damping: 18, mass: 0.8, stiffness: 120 });
+        translateY.value = withSpring(0, { damping: 18, mass: 0.8, stiffness: 120 });
       }
     });
 
@@ -104,7 +106,7 @@ export function CardStack({ assets, currentIndex }: CardStackProps) {
     const rotate = interpolate(
       translateX.value,
       [-SCREEN_WIDTH / 2, 0, SCREEN_WIDTH / 2],
-      [-12, 0, 12],
+      [-15, 0, 15],
     );
 
     return {

@@ -1,3 +1,5 @@
+import { getExpoDatabase } from '../db/expoAdapter';
+import { SwipeActionRow } from '../db/schema';
 import { PhotoAsset } from '../types/photo';
 import { formatBytes } from './trashService';
 
@@ -15,7 +17,18 @@ export interface MonthPhotoGroup {
   assets: PhotoAsset[];
 }
 
-export function groupPhotosByMonth(assets: PhotoAsset[]): MonthPhotoGroup[] {
+export async function groupPhotosByMonth(assets: PhotoAsset[]): Promise<MonthPhotoGroup[]> {
+  let reviewedSet = new Set<string>();
+  try {
+    const db = await getExpoDatabase();
+    const reviewedRows = await db.getAllAsync<SwipeActionRow>(
+      'SELECT DISTINCT asset_id FROM swipe_actions WHERE undone = 0',
+    );
+    reviewedSet = new Set(reviewedRows.map((r) => r.asset_id));
+  } catch (err) {
+    console.warn('Failed to query swipe_actions for calendar analytics:', err);
+  }
+
   const map = new Map<string, PhotoAsset[]>();
 
   assets.forEach((asset) => {
@@ -56,9 +69,13 @@ export function groupPhotosByMonth(assets: PhotoAsset[]): MonthPhotoGroup[] {
     const monthName = monthNames[monthIdx] || 'Month';
 
     const totalSizeBytes = monthAssets.reduce((sum, a) => sum + (a.fileSizeBytes || 2500000), 0);
-
-    // Cover URI from the first asset in the month group
     const coverUri = monthAssets[0]?.uri;
+
+    const reviewedCount = monthAssets.filter((a) => reviewedSet.has(a.id)).length;
+    const percentDecluttered =
+      monthAssets.length > 0
+        ? Math.min(100, Math.round((reviewedCount / monthAssets.length) * 100))
+        : 0;
 
     result.push({
       yearMonth: key,
@@ -68,8 +85,8 @@ export function groupPhotosByMonth(assets: PhotoAsset[]): MonthPhotoGroup[] {
       totalAssets: monthAssets.length,
       totalSizeBytes,
       formattedSize: formatBytes(totalSizeBytes),
-      reviewedCount: Math.round(monthAssets.length * 0.4), // Sample declutter progress
-      percentDecluttered: Math.min(100, Math.round(40)),
+      reviewedCount,
+      percentDecluttered,
       coverUri,
       assets: monthAssets,
     });

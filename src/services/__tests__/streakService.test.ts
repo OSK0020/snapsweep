@@ -1,5 +1,9 @@
 import { calculateStreakState } from '../streakService';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
 // Mock getExpoDatabase for unit testing
 jest.mock('../../db/expoAdapter', () => ({
   getExpoDatabase: jest.fn().mockResolvedValue({
@@ -14,6 +18,8 @@ jest.mock('../../db/expoAdapter', () => ({
         streak_day: 1,
       },
     ]),
+    getFirstAsync: jest.fn().mockResolvedValue(null),
+    runAsync: jest.fn().mockResolvedValue({ changes: 1 }),
   }),
 }));
 

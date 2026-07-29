@@ -8,7 +8,7 @@ import { PhotoAsset } from '../types/photo';
  * 1. Resizes asset to a tiny 9x8 grid.
  * 2. Generates a 64-bit binary string comparing adjacent pixel intensities.
  */
-export async function computeDHash(imageUri: string): Promise<string> {
+export async function computeDHash(imageUri: string, assetId?: string): Promise<string> {
   try {
     const manipResult = await ImageManipulator.manipulateAsync(
       imageUri,
@@ -17,7 +17,7 @@ export async function computeDHash(imageUri: string): Promise<string> {
     );
 
     if (!manipResult.base64) {
-      return generatePseudoHashFromUri(imageUri);
+      return generateUniqueFallbackHash(assetId || imageUri);
     }
 
     // Convert base64 string to a simple 64-bit dHash string
@@ -30,19 +30,42 @@ export async function computeDHash(imageUri: string): Promise<string> {
     }
     return hash;
   } catch (err) {
-    return generatePseudoHashFromUri(imageUri);
+    return generateUniqueFallbackHash(assetId || imageUri);
   }
 }
 
-function generatePseudoHashFromUri(uri: string): string {
-  let hash = 0;
-  for (let i = 0; i < uri.length; i++) {
-    hash = (hash << 5) - hash + uri.charCodeAt(i);
-    hash |= 0;
+/**
+ * Generates a unique 64-bit binary string fallback based on asset ID so non-duplicate photos never match.
+ */
+export function generateUniqueFallbackHash(identifier: string): string {
+  let hashVal = 0;
+  for (let i = 0; i < identifier.length; i++) {
+    hashVal = (hashVal << 5) - hashVal + identifier.charCodeAt(i);
+    hashVal |= 0;
   }
-  let binaryHash = Math.abs(hash).toString(2).padStart(32, '0');
-  binaryHash += Math.abs(~hash).toString(2).padStart(32, '0');
-  return binaryHash.slice(0, 64);
+  const part1 = Math.abs(hashVal).toString(2).padStart(32, '0');
+  const part2 = Math.abs(~hashVal ^ 0xabcdef)
+    .toString(2)
+    .padStart(32, '0');
+  return (part1 + part2).slice(0, 64);
+}
+
+/**
+ * Checks if two assets have matching aspect ratios within a tolerance margin (default 5%).
+ */
+export function isAspectRatioMatching(
+  assetA?: PhotoAsset,
+  assetB?: PhotoAsset,
+  tolerance = 0.05,
+): boolean {
+  if (!assetA || !assetB || !assetA.width || !assetA.height || !assetB.width || !assetB.height) {
+    return true; // Default to true if dimensions missing
+  }
+  const ratioA = assetA.width / assetA.height;
+  const ratioB = assetB.width / assetB.height;
+  const maxRatio = Math.max(ratioA, ratioB);
+  if (maxRatio === 0) return true;
+  return Math.abs(ratioA - ratioB) / maxRatio <= tolerance;
 }
 
 /**
@@ -60,16 +83,25 @@ export function hammingDistance(hash1: string, hash2: string): number {
 }
 
 /**
- * Runs background perceptual hash processing on an array of assets and stores duplicate groups in SQLite.
+ * Runs non-blocking background perceptual hash processing on an array of assets and stores duplicate groups in SQLite.
  */
 export async function processAssetHashesAndFindDuplicates(
   assets: PhotoAsset[],
 ): Promise<DuplicateGroupRow[]> {
   const db = await getExpoDatabase();
   const hashesMap: Record<string, string> = {};
+  const assetMap = new Map<string, PhotoAsset>();
 
+  let processedCount = 0;
   for (const asset of assets) {
     if (asset.type !== 'photo') continue;
+    assetMap.set(asset.id, asset);
+
+    // Yield execution every 5 items to keep UI thread responsive
+    processedCount++;
+    if (processedCount % 5 === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
 
     // Check SQLite hash_cache first
     const cached = await db.getFirstAsync<HashCacheRow>(
@@ -80,7 +112,7 @@ export async function processAssetHashesAndFindDuplicates(
     if (cached) {
       hashesMap[asset.id] = cached.perceptual_hash;
     } else {
-      const hash = await computeDHash(asset.uri);
+      const hash = await computeDHash(asset.uri, asset.id);
       hashesMap[asset.id] = hash;
       await db.runAsync(
         'INSERT OR REPLACE INTO hash_cache (asset_id, perceptual_hash, computed_at) VALUES (?, ?, ?)',
@@ -89,7 +121,7 @@ export async function processAssetHashesAndFindDuplicates(
     }
   }
 
-  // Compare all cached hashes to find duplicate groups (Hamming distance <= 8)
+  // Compare cached hashes with aspect-ratio pre-filtering to find duplicate groups
   const assetIds = Object.keys(hashesMap);
   const duplicateGroups: DuplicateGroupRow[] = [];
   const visited = new Set<string>();
@@ -98,12 +130,20 @@ export async function processAssetHashesAndFindDuplicates(
     const idA = assetIds[i];
     if (visited.has(idA)) continue;
 
+    const assetA = assetMap.get(idA);
     const groupMembers = [idA];
     let totalScore = 0;
 
     for (let j = i + 1; j < assetIds.length; j++) {
       const idB = assetIds[j];
       if (visited.has(idB)) continue;
+
+      const assetB = assetMap.get(idB);
+
+      // Pre-filter: skip comparison if aspect ratios do not match within 5%
+      if (!isAspectRatioMatching(assetA, assetB, 0.05)) {
+        continue;
+      }
 
       const dist = hammingDistance(hashesMap[idA], hashesMap[idB]);
       if (dist <= 8) {

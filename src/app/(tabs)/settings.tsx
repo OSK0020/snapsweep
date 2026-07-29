@@ -1,16 +1,39 @@
-import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getExpoDatabase } from '../../db/expoAdapter';
 import { isHapticsEnabled, setHapticsEnabled } from '../../services/hapticsService';
 
+const DAILY_GOAL_KEY = '@photo-declutter/daily-goal';
+
 export default function SettingsScreen() {
   const [hapticsOn, setHapticsOn] = useState(isHapticsEnabled());
   const [dailyGoalTarget, setDailyGoalTarget] = useState(10);
 
+  useEffect(() => {
+    AsyncStorage.getItem(DAILY_GOAL_KEY)
+      .then((val) => {
+        if (val) {
+          const num = parseInt(val, 10);
+          if (!isNaN(num)) setDailyGoalTarget(num);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const handleToggleHaptics = (val: boolean) => {
     setHapticsOn(val);
     setHapticsEnabled(val);
+  };
+
+  const handleGoalChange = async (val: number) => {
+    setDailyGoalTarget(val);
+    try {
+      await AsyncStorage.setItem(DAILY_GOAL_KEY, String(val));
+    } catch (err) {
+      console.warn('Failed to save daily goal setting:', err);
+    }
   };
 
   const handleResetStats = async () => {
@@ -27,6 +50,7 @@ export default function SettingsScreen() {
               const db = await getExpoDatabase();
               await db.runAsync('DELETE FROM swipe_actions');
               await db.runAsync('DELETE FROM daily_stats');
+              await db.runAsync('DELETE FROM user_streak');
               Alert.alert('Reset Complete', 'Local statistics have been cleared.');
             } catch (err) {
               console.error('Failed to reset stats:', err);
@@ -73,7 +97,7 @@ export default function SettingsScreen() {
                 <Pressable
                   key={val}
                   style={[styles.goalPill, dailyGoalTarget === val && styles.activeGoalPill]}
-                  onPress={() => setDailyGoalTarget(val)}
+                  onPress={() => handleGoalChange(val)}
                 >
                   <Text
                     style={[styles.goalPillText, dailyGoalTarget === val && styles.activeGoalText]}

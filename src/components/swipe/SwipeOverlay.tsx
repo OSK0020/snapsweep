@@ -7,6 +7,16 @@ interface SwipeOverlayProps {
 }
 
 export function SwipeOverlay({ translateX, threshold }: SwipeOverlayProps) {
+  const keepGlowStyle = useAnimatedStyle(() => {
+    const opacity = Math.min(0.3, Math.max(0, (translateX.value / (threshold * 0.7)) * 0.3));
+    return { opacity };
+  });
+
+  const trashGlowStyle = useAnimatedStyle(() => {
+    const opacity = Math.min(0.3, Math.max(0, (-translateX.value / (threshold * 0.7)) * 0.3));
+    return { opacity };
+  });
+
   const keepStyle = useAnimatedStyle(() => {
     const opacity = Math.min(1, Math.max(0, translateX.value / (threshold * 0.7)));
     return {
@@ -25,6 +35,12 @@ export function SwipeOverlay({ translateX, threshold }: SwipeOverlayProps) {
 
   return (
     <View style={styles.container} pointerEvents="none">
+      {/* Green glow for Keep */}
+      <Animated.View style={[styles.glowOverlay, styles.keepGlow, keepGlowStyle]} />
+
+      {/* Red glow for Trash */}
+      <Animated.View style={[styles.glowOverlay, styles.trashGlow, trashGlowStyle]} />
+
       <Animated.View style={[styles.stamp, styles.keepStamp, keepStyle]}>
         <Text style={styles.keepText}>KEEP</Text>
       </Animated.View>
@@ -73,5 +89,15 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: '900',
     letterSpacing: 2,
+  },
+  glowOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 24,
+  },
+  keepGlow: {
+    backgroundColor: '#10B981',
+  },
+  trashGlow: {
+    backgroundColor: '#EF4444',
   },
 });

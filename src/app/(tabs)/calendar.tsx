@@ -6,6 +6,8 @@ import { CalendarTimeline } from '../../components/calendar/CalendarTimeline';
 import { groupPhotosByMonth, MonthPhotoGroup } from '../../services/calendarService';
 import { fetchPaginatedPhotos } from '../../services/mediaLibrary';
 
+import { SkeletonLoader } from '../../components/ui/SkeletonLoader';
+
 export default function CalendarScreen() {
   const [monthGroups, setMonthGroups] = useState<MonthPhotoGroup[]>([]);
   const [loading, setLoading] = useState(true);
@@ -14,7 +16,7 @@ export default function CalendarScreen() {
     setLoading(true);
     try {
       const photosResult = await fetchPaginatedPhotos(300);
-      const grouped = groupPhotosByMonth(photosResult.assets);
+      const grouped = await groupPhotosByMonth(photosResult.assets);
       setMonthGroups(grouped);
     } catch (err) {
       console.error('Failed to load calendar data:', err);
@@ -37,9 +39,18 @@ export default function CalendarScreen() {
       </View>
 
       {loading ? (
-        <View style={styles.loadingBox}>
-          <ActivityIndicator size="large" color="#0EA5E9" />
-          <Text style={styles.loadingText}>Sorting library by month…</Text>
+        <View style={styles.skeletonContainer}>
+          {[1, 2, 3].map((key) => (
+            <View key={key} style={styles.skeletonSection}>
+              <SkeletonLoader
+                height={24}
+                width="40%"
+                borderRadius={8}
+                style={{ marginBottom: 12 }}
+              />
+              <SkeletonLoader height={160} borderRadius={16} />
+            </View>
+          ))}
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -83,5 +94,12 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 16,
+  },
+  skeletonContainer: {
+    padding: 16,
+    gap: 16,
+  },
+  skeletonSection: {
+    marginBottom: 8,
   },
 });

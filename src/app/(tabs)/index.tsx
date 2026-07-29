@@ -11,7 +11,16 @@ import { processAssetHashesAndFindDuplicates } from '../../services/perceptualHa
 import { useSwipeStore } from '../../store/useSwipeStore';
 
 export default function SwipeScreen() {
-  const { filteredAssets, currentIndex, setAssets, history, undo } = useSwipeStore();
+  const {
+    filteredAssets,
+    currentIndex,
+    setAssets,
+    loadMoreAssets,
+    hasNextPage,
+    isLoadingMore,
+    history,
+    undo,
+  } = useSwipeStore();
   const [initialLoading, setInitialLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
@@ -20,7 +29,7 @@ export default function SwipeScreen() {
     async function initSwipeStack() {
       try {
         const result = await fetchPaginatedPhotos(50);
-        setAssets(result.assets);
+        setAssets(result.assets, result.endCursor, result.hasNextPage);
 
         setTimeout(() => {
           processAssetHashesAndFindDuplicates(result.assets).catch(() => {});
@@ -34,6 +43,25 @@ export default function SwipeScreen() {
 
     initSwipeStack();
   }, [setAssets]);
+
+  // Windowed Pagination: Auto-fetch next page of photos when approaching end of loaded stack
+  useEffect(() => {
+    if (
+      !initialLoading &&
+      hasNextPage &&
+      !isLoadingMore &&
+      currentIndex >= filteredAssets.length - 10
+    ) {
+      loadMoreAssets();
+    }
+  }, [
+    currentIndex,
+    filteredAssets.length,
+    hasNextPage,
+    isLoadingMore,
+    initialLoading,
+    loadMoreAssets,
+  ]);
 
   // Show Toast Snackbar when new action is recorded in history
   useEffect(() => {

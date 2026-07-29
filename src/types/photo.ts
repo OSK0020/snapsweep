@@ -15,6 +15,7 @@ export interface PhotoAsset {
   isFavoriteNative: boolean;
   albumIds: string[];
   perceptualHash?: string;
+  isNetworkAsset?: boolean;
 }
 
 export interface PaginatedAssetsResult {
