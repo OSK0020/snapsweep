@@ -39,7 +39,8 @@
         {
           "photosPermission": "Picnic requires access to your photo library to display, organize, and stage photos for decluttering.",
           "savePhotosPermission": "Picnic needs permission to update album attributes and manage your photos locally.",
-          "isAccessMediaLocationEnabled": true
+          "isAccessMediaLocationEnabled": true,
+          "granularPermissions": ["photo", "video"]
         }
       ],
       "expo-sqlite",

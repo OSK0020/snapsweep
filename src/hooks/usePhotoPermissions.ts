@@ -3,7 +3,10 @@ import * as MediaLibrary from 'expo-media-library';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, AppStateStatus, Linking } from 'react-native';
 
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
 const ONBOARDING_KEY = '@photo-declutter/onboarding-complete';
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 export type PermissionStatus = 'undetermined' | 'granted' | 'limited' | 'denied';
 
@@ -21,17 +24,32 @@ export function evaluatePermissionStatus(
 }
 
 export function usePhotoPermissions() {
-  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions({
+    granularPermissions: ['photo', 'video'],
+  });
   const [status, setStatus] = useState<PermissionStatus>('undetermined');
+  const [isExpoGoRestricted, setIsExpoGoRestricted] = useState(false);
   const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(null);
 
   const checkPermissions = useCallback(async () => {
-    const res = await MediaLibrary.getPermissionsAsync();
-    setStatus(evaluatePermissionStatus(res));
+    try {
+      const res = await MediaLibrary.getPermissionsAsync(false, ['photo', 'video']);
+      setStatus(evaluatePermissionStatus(res));
+      setIsExpoGoRestricted(false);
+    } catch (err: any) {
+      if (isExpoGo || err?.message?.includes('ExpoGo can no longer provide full access')) {
+        setIsExpoGoRestricted(true);
+        setStatus('granted'); // Fallback to granted so mock photo assets load in Expo Go
+      } else {
+        console.warn('Failed to get photo permissions:', err);
+      }
+    }
   }, []);
 
   useEffect(() => {
-    setStatus(evaluatePermissionStatus(permissionResponse));
+    if (permissionResponse) {
+      setStatus(evaluatePermissionStatus(permissionResponse));
+    }
   }, [permissionResponse]);
 
   // Load onboarding state from AsyncStorage
@@ -58,10 +76,19 @@ export function usePhotoPermissions() {
   }, [checkPermissions]);
 
   const requestPhotoPermission = async (): Promise<PermissionStatus> => {
-    const res = await requestPermission();
-    const newStatus = evaluatePermissionStatus(res);
-    setStatus(newStatus);
-    return newStatus;
+    try {
+      const res = await requestPermission();
+      const newStatus = evaluatePermissionStatus(res);
+      setStatus(newStatus);
+      return newStatus;
+    } catch (err: any) {
+      if (isExpoGo || err?.message?.includes('ExpoGo can no longer provide full access')) {
+        setIsExpoGoRestricted(true);
+        setStatus('granted');
+        return 'granted';
+      }
+      return 'denied';
+    }
   };
 
   const openAppSettings = async () => {
@@ -76,6 +103,7 @@ export function usePhotoPermissions() {
   return {
     status,
     permissionResponse,
+    isExpoGoRestricted,
     requestPhotoPermission,
     checkPermissions,
     openAppSettings,
