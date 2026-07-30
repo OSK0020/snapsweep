@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DebugOverlay } from '../components/ui/DebugOverlay';
 import { getExpoDatabase } from '../db/expoAdapter';
 import { initializeSchema } from '../db/schema';
 import { usePhotoPermissions } from '../hooks/usePhotoPermissions';
@@ -58,6 +59,7 @@ export default function RootLayout() {
           <Stack.Screen name="(onboarding)" />
           <Stack.Screen name="(tabs)" />
         </Stack>
+        <DebugOverlay />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
