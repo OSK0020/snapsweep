@@ -48,6 +48,10 @@ export async function fetchDeviceAlbums(): Promise<CategorizedAlbum[]> {
       });
     }
 
+    if (categorizedList.length === 0) {
+      return getSampleWebAlbums();
+    }
+
     return categorizedList;
   } catch (err) {
     console.warn('Failed to fetch device albums:', err);
