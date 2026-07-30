@@ -15,25 +15,23 @@ export function ExpoGoNoticeModal({ visible, onDismiss }: ExpoGoNoticeModalProps
         <View style={styles.card}>
           <View style={styles.badge}>
             <Text style={styles.badgeIcon}>🛡️</Text>
-            <Text style={styles.badgeText}>מצב פריוויו הדגמתי (Preview Mode)</Text>
+            <Text style={styles.badgeText}>Preview Mode Active</Text>
           </View>
 
-          <Text style={styles.title}>הודעת מערכת – הרשאות גלריה</Text>
+          <Text style={styles.title}>Gallery Permission Notice</Text>
 
           <Text style={styles.description}>
-            גוגל ו-Expo אינן מאפשרות לאפליקציות בתוך Expo Go גישה ישירה לגלריית המכשיר ב-Android
-            13+.
+            Google and Expo Go restrict direct native media library access on Android 13+.
             {'\n\n'}
-            לכן, האפליקציה פועלת כעת בצורה חלקה ב-**מצב פריוויו (Preview Mode)** עם תמונות ואלבומים
-            הדגמתיים מלאים.
+            The app is running smoothly in **Preview Mode** with rich sample albums and assets.
           </Text>
 
           {showDetails && (
             <View style={styles.detailsBox}>
-              <Text style={styles.detailsTitle}>💡 למה זה קורה ואיך בוחנים גלריה אמיתית?</Text>
+              <Text style={styles.detailsTitle}>💡 Why is this happening?</Text>
               <Text style={styles.detailsText}>
-                • ב-Expo Go: גישת הגלריה מוגבלת ע"י מדיניות Google Play.
-                {'\n'}• ב-APK עצמאי / iOS: הגישה לגלריית המכשיר האמיתית פועלת ב-100%.
+                • In Expo Go: Photo library access is restricted by Android 13+ OS policy.
+                {'\n'}• In Standalone APK / iOS: Full device photo gallery access is 100% active.
               </Text>
             </View>
           )}
@@ -43,7 +41,7 @@ export function ExpoGoNoticeModal({ visible, onDismiss }: ExpoGoNoticeModalProps
               style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
               onPress={onDismiss}
             >
-              <Text style={styles.primaryButtonText}>הבנתי, המשך באפליקציה</Text>
+              <Text style={styles.primaryButtonText}>Continue in Preview Mode</Text>
             </Pressable>
 
             <Pressable
@@ -51,7 +49,7 @@ export function ExpoGoNoticeModal({ visible, onDismiss }: ExpoGoNoticeModalProps
               onPress={() => setShowDetails(!showDetails)}
             >
               <Text style={styles.secondaryButtonText}>
-                {showDetails ? 'הסתר פרטים' : 'מידע טכני נוסף'}
+                {showDetails ? 'Hide Details' : 'Technical Info'}
               </Text>
             </Pressable>
           </View>
@@ -109,13 +107,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#F8FAFC',
     marginBottom: 12,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   description: {
     fontSize: 14,
     color: '#94A3B8',
     lineHeight: 22,
-    textAlign: 'right',
+    textAlign: 'left',
     marginBottom: 20,
   },
   detailsBox: {
@@ -131,13 +129,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     marginBottom: 6,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   detailsText: {
     color: '#CBD5E1',
     fontSize: 12,
     lineHeight: 18,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   actions: {
     gap: 10,

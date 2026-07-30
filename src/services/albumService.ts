@@ -130,7 +130,8 @@ function getSampleWebAlbums(): CategorizedAlbum[] {
       category: 'camera',
       categoryLabel: 'Camera & Recents',
       categoryIcon: '📷',
-      coverUri: 'https://picsum.photos/300/300?random=101',
+      coverUri:
+        'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&auto=format&fit=crop',
     },
     {
       id: 'album_screenshots',
@@ -139,16 +140,18 @@ function getSampleWebAlbums(): CategorizedAlbum[] {
       category: 'screenshots',
       categoryLabel: 'Screenshots',
       categoryIcon: '📱',
-      coverUri: 'https://picsum.photos/300/300?random=102',
+      coverUri:
+        'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&auto=format&fit=crop',
     },
     {
       id: 'album_social',
-      title: 'WhatsApp Images',
+      title: 'WhatsApp & Social',
       assetCount: 89,
       category: 'social',
       categoryLabel: 'Social Media',
       categoryIcon: '💬',
-      coverUri: 'https://picsum.photos/300/300?random=103',
+      coverUri:
+        'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=400&auto=format&fit=crop',
     },
     {
       id: 'album_favs',
@@ -157,7 +160,38 @@ function getSampleWebAlbums(): CategorizedAlbum[] {
       category: 'favorites',
       categoryLabel: 'Favorites',
       categoryIcon: '❤️',
-      coverUri: 'https://picsum.photos/300/300?random=104',
+      coverUri:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop',
+    },
+    {
+      id: 'album_travel',
+      title: 'Travel 2025',
+      assetCount: 65,
+      category: 'custom',
+      categoryLabel: 'Trips & Places',
+      categoryIcon: '✈️',
+      coverUri:
+        'https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=400&auto=format&fit=crop',
+    },
+    {
+      id: 'album_food',
+      title: 'Food & Dining',
+      assetCount: 42,
+      category: 'custom',
+      categoryLabel: 'Gourmet & Coffee',
+      categoryIcon: '🍕',
+      coverUri:
+        'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&auto=format&fit=crop',
+    },
+    {
+      id: 'album_pets',
+      title: 'Pets & Family',
+      assetCount: 51,
+      category: 'custom',
+      categoryLabel: 'Pets & Loved Ones',
+      categoryIcon: '🐶',
+      coverUri:
+        'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400&auto=format&fit=crop',
     },
   ];
 }
