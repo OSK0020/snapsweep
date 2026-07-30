@@ -1,12 +1,15 @@
 import { useRouter, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, LogBox } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ExpoGoNoticeModal } from '../components/ui/ExpoGoNoticeModal';
 import { getExpoDatabase } from '../db/expoAdapter';
 import { initializeSchema } from '../db/schema';
 import { usePhotoPermissions } from '../hooks/usePhotoPermissions';
+
+// Completely suppress all Expo / React Native LogBox developer warning popups and banners from user screen
+LogBox.ignoreAllLogs(true);
 
 export default function RootLayout() {
   const router = useRouter();
