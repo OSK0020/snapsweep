@@ -1,4 +1,4 @@
-import { Redirect, Stack } from 'expo-router';
+import { useRouter, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -8,6 +8,7 @@ import { initializeSchema } from '../db/schema';
 import { usePhotoPermissions } from '../hooks/usePhotoPermissions';
 
 export default function RootLayout() {
+  const router = useRouter();
   const { status, onboardingComplete } = usePhotoPermissions();
   const [dbReady, setDbReady] = useState(false);
 
@@ -25,6 +26,19 @@ export default function RootLayout() {
     setupDb();
   }, []);
 
+  const isAccessGranted = status === 'granted' || status === 'limited';
+  const shouldShowOnboarding = !onboardingComplete || !isAccessGranted;
+
+  useEffect(() => {
+    if (dbReady && onboardingComplete !== null) {
+      if (shouldShowOnboarding) {
+        router.replace('/(onboarding)/welcome');
+      } else {
+        router.replace('/(tabs)');
+      }
+    }
+  }, [dbReady, onboardingComplete, shouldShowOnboarding, router]);
+
   if (!dbReady || onboardingComplete === null) {
     return (
       <GestureHandlerRootView style={styles.root}>
@@ -37,9 +51,6 @@ export default function RootLayout() {
     );
   }
 
-  const isAccessGranted = status === 'granted' || status === 'limited';
-  const shouldShowOnboarding = !onboardingComplete || !isAccessGranted;
-
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider style={styles.container}>
@@ -47,11 +58,6 @@ export default function RootLayout() {
           <Stack.Screen name="(onboarding)" />
           <Stack.Screen name="(tabs)" />
         </Stack>
-        {shouldShowOnboarding ? (
-          <Redirect href="/(onboarding)/welcome" />
-        ) : (
-          <Redirect href="/(tabs)" />
-        )}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
