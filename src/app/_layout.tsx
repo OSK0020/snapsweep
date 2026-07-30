@@ -3,15 +3,16 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { DebugOverlay } from '../components/ui/DebugOverlay';
+import { ExpoGoNoticeModal } from '../components/ui/ExpoGoNoticeModal';
 import { getExpoDatabase } from '../db/expoAdapter';
 import { initializeSchema } from '../db/schema';
 import { usePhotoPermissions } from '../hooks/usePhotoPermissions';
 
 export default function RootLayout() {
   const router = useRouter();
-  const { status, onboardingComplete } = usePhotoPermissions();
+  const { status, onboardingComplete, isExpoGoRestricted } = usePhotoPermissions();
   const [dbReady, setDbReady] = useState(false);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
 
   useEffect(() => {
     async function setupDb() {
@@ -59,7 +60,10 @@ export default function RootLayout() {
           <Stack.Screen name="(onboarding)" />
           <Stack.Screen name="(tabs)" />
         </Stack>
-        <DebugOverlay />
+        <ExpoGoNoticeModal
+          visible={isExpoGoRestricted && !noticeDismissed}
+          onDismiss={() => setNoticeDismissed(true)}
+        />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
