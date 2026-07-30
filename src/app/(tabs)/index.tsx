@@ -63,33 +63,6 @@ export default function SwipeScreen() {
     loadMoreAssets,
   ]);
 
-  // Show Toast Snackbar when new action is recorded in history
-  useEffect(() => {
-    if (history.length > 0) {
-      const lastAction = history[history.length - 1];
-      let msg = '';
-      if (lastAction.action.action === 'trash') {
-        msg = 'Staged photo in Trash Queue';
-      } else if (lastAction.action.action === 'keep') {
-        msg = 'Kept photo in library';
-      } else if (lastAction.action.action === 'favorite') {
-        msg = lastAction.asset.isFavoriteNative
-          ? 'Added photo to Favorites ❤️'
-          : 'Removed from Favorites';
-      }
-
-      if (msg) {
-        setToastMessage(msg);
-        setToastVisible(true);
-      }
-    }
-  }, [history]);
-
-  const handleToastUndo = () => {
-    undo();
-    setToastVisible(false);
-  };
-
   if (initialLoading) {
     return (
       <SafeAreaView style={styles.loadingContainer}>
@@ -114,16 +87,6 @@ export default function SwipeScreen() {
       </View>
 
       {hasRemainingCards && <ActionButtonBar />}
-
-      {/* Floating Optimistic Toast Snackbar */}
-      <ToastSnackbar
-        visible={toastVisible}
-        message={toastMessage}
-        actionText="Undo"
-        onAction={handleToastUndo}
-        onDismiss={() => setToastVisible(false)}
-        durationMs={4000}
-      />
     </SafeAreaView>
   );
 }

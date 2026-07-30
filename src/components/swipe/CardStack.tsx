@@ -16,8 +16,9 @@ import { PhotoCard } from './PhotoCard';
 import { SwipeOverlay } from './SwipeOverlay';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.3;
-const VELOCITY_THRESHOLD = 800;
+// Ultra-sensitive thresholds: low distance (12%) and low velocity (200) for instant swipe response
+const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.12;
+const VELOCITY_THRESHOLD = 200;
 
 interface CardStackProps {
   assets: PhotoAsset[];
@@ -63,6 +64,7 @@ export function CardStack({ assets, currentIndex }: CardStackProps) {
   };
 
   const panGesture = Gesture.Pan()
+    .activeOffsetX([-10, 10])
     .onUpdate((event) => {
       translateX.value = event.translationX;
       translateY.value = event.translationY;
@@ -73,7 +75,7 @@ export function CardStack({ assets, currentIndex }: CardStackProps) {
       const isLeftSwipe =
         translateX.value < -SWIPE_THRESHOLD || event.velocityX < -VELOCITY_THRESHOLD;
 
-      const springConfig = { damping: 18, mass: 0.8, stiffness: 120, velocity: event.velocityX };
+      const springConfig = { damping: 14, mass: 0.5, stiffness: 160, velocity: event.velocityX };
 
       if (isRightSwipe) {
         translateX.value = withSpring(SCREEN_WIDTH * 1.5, springConfig, () => {
@@ -84,8 +86,8 @@ export function CardStack({ assets, currentIndex }: CardStackProps) {
           handleSwipeComplete('left');
         });
       } else {
-        translateX.value = withSpring(0, { damping: 18, mass: 0.8, stiffness: 120 });
-        translateY.value = withSpring(0, { damping: 18, mass: 0.8, stiffness: 120 });
+        translateX.value = withSpring(0, { damping: 16, mass: 0.6, stiffness: 140 });
+        translateY.value = withSpring(0, { damping: 16, mass: 0.6, stiffness: 140 });
       }
     });
 

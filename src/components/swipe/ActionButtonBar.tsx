@@ -36,21 +36,6 @@ export function ActionButtonBar() {
   return (
     <View style={styles.dockContainer}>
       <View style={styles.dockInner}>
-        {/* Undo Button */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.secondaryCircle,
-            !canUndo && styles.disabledButton,
-            pressed && canUndo && styles.buttonPressed,
-          ]}
-          onPress={handleUndo}
-          disabled={!canUndo}
-          accessibilityRole="button"
-          accessibilityLabel="Undo last action"
-        >
-          <Text style={styles.secondaryIcon}>↩️</Text>
-        </Pressable>
-
         {/* Trash Action Button */}
         <Pressable
           style={({ pressed }) => [

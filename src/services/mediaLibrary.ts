@@ -64,6 +64,9 @@ const DIVERSE_SAMPLE_URIS = [
 function generateDiverseSampleAssets(count = 25): PhotoAsset[] {
   return Array.from({ length: count }, (_, i) => {
     const uri = DIVERSE_SAMPLE_URIS[i % DIVERSE_SAMPLE_URIS.length];
+    // Space photos 18 days apart to populate multiple distinct months across 2025 & 2026
+    const dateOffsetMs = i * 18 * 86400000;
+    const creationTime = Date.now() - dateOffsetMs;
     return {
       id: `diverse_sample_${i + 1}`,
       uri,
@@ -71,8 +74,8 @@ function generateDiverseSampleAssets(count = 25): PhotoAsset[] {
       width: 800,
       height: 800,
       durationSec: i % 5 === 0 ? 12 : undefined,
-      creationDate: Date.now() - i * 86400000,
-      modificationDate: Date.now() - i * 86400000,
+      creationDate: creationTime,
+      modificationDate: creationTime,
       fileSizeBytes: 3200000,
       isScreenshot: i === 3 || i === 11 || i === 18,
       isFavoriteNative: i % 4 === 0,
