@@ -17,6 +17,21 @@ export function CalendarTimeline({ monthGroups }: CalendarTimelineProps) {
     router.push('/(tabs)');
   };
 
+  if (monthGroups.length === 0) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.sectionTitle}>Monthly Time Machine</Text>
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyTitleIcon}>📅</Text>
+          <Text style={styles.emptyTitleText}>No Monthly Groups Found</Text>
+          <Text style={styles.emptySubtitleText}>
+            Photos added to your gallery will automatically organize here by year and month.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>Monthly Time Machine</Text>
@@ -66,7 +81,7 @@ export function CalendarTimeline({ monthGroups }: CalendarTimelineProps) {
                 </View>
               </View>
 
-              <Text style={styles.arrowIcon}>chevron-right</Text>
+              <Text style={styles.arrowIcon}>›</Text>
             </Pressable>
           );
         })}
@@ -172,7 +187,31 @@ const styles = StyleSheet.create({
   },
   arrowIcon: {
     color: '#64748B',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  emptyCard: {
+    backgroundColor: '#1E293B',
+    borderRadius: 20,
+    padding: 24,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#334155',
+    gap: 8,
+  },
+  emptyTitleIcon: {
+    fontSize: 32,
+    marginBottom: 4,
+  },
+  emptyTitleText: {
     fontSize: 16,
+    fontWeight: '700',
+    color: '#F8FAFC',
+  },
+  emptySubtitleText: {
+    fontSize: 13,
+    color: '#94A3B8',
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.8,
