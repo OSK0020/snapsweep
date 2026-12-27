@@ -25,8 +25,8 @@ export default function PermissionExplainerScreen() {
         <Text style={styles.title}>Photo Library Access</Text>
 
         <Text style={styles.subtitle}>
-          To let you swipe and clean your camera roll, Photo Declutter requires access to your
-          photos and videos.
+          To let you swipe and clean your camera roll, SnapSweep requires access to your photos and
+          videos.
         </Text>
 
         <View style={styles.cardGroup}>

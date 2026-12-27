@@ -1,4 +1,4 @@
-# 📱 Photo Declutter App — Private & Unlimited Gallery Manager
+# 📱 SnapSweep — Private & Unlimited Gallery Manager
 
 ![Expo SDK 54](https://img.shields.io/badge/Expo-SDK%2054-000000?style=for-the-badge&logo=expo)
 ![React Native](https://img.shields.io/badge/React_Native-0.81-61DAFB?style=for-the-badge&logo=react)
@@ -26,9 +26,9 @@ This application was created out of personal frustration with commercial gallery
 Because Google restricts photo library access inside Expo Go on Android 13+, Android users should install the **standalone APK** directly (100% free, no Google Play needed, full native gallery & batch delete access):
 
 1. Open the EAS Build download page on your Android phone (or scan its QR code):
-   - 📦 [Download Latest Android APK (EAS Build)](https://expo.dev/accounts/oske/projects/photo-declutter-app/builds/a70243b0-19f4-4167-9802-a86bcfc6a78c)
+   - 📦 [Download Latest Android APK (EAS Build)](https://expo.dev/accounts/oske/projects/photo-declutter-app/builds/110deedd-78ac-4696-bf52-7fb943cf11c4)
 2. Download the `.apk` file and tap it to install (approve **"Install unknown apps"** when prompted once).
-3. Open **Photo Declutter**, grant photo & video permissions, and enjoy full decluttering!
+3. Open **SnapSweep**, grant photo & video permissions, and enjoy full decluttering!
 
 ### 🍏 iPhone (iOS) — Expo Go (Full Native Gallery Access)
 

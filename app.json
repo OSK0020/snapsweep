@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Photo Declutter",
+    "name": "SnapSweep",
     "slug": "photo-declutter-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,15 +8,14 @@
     "scheme": "photodeclutterapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "package": "com.photodeclutterapp",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundImage": "./assets/images/android-icon-background.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -29,16 +28,16 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0F172A",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "Picnic requires access to your photo library to display, organize, and stage photos for decluttering.",
-          "savePhotosPermission": "Picnic needs permission to update album attributes and manage your photos locally.",
+          "photosPermission": "SnapSweep requires access to your photo library to display, organize, and stage photos for decluttering.",
+          "savePhotosPermission": "SnapSweep needs permission to update album attributes and manage your photos locally.",
           "isAccessMediaLocationEnabled": true,
           "granularPermissions": ["photo", "video"]
         }
