@@ -6,8 +6,15 @@ import { Platform, AppState, AppStateStatus, Linking } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 
 const ONBOARDING_KEY = '@photo-declutter/onboarding-complete';
-const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
-const isAndroid = Platform.OS === 'android';
+
+export function isAndroidExpoGoEnvironment(
+  platformOS: string = Platform.OS,
+  executionEnvironment: ExecutionEnvironment | undefined = Constants.executionEnvironment,
+): boolean {
+  return platformOS === 'android' && executionEnvironment === ExecutionEnvironment.StoreClient;
+}
+
+const isAndroidExpoGo = isAndroidExpoGoEnvironment();
 
 export type PermissionStatus = 'undetermined' | 'granted' | 'limited' | 'denied';
 
@@ -28,13 +35,17 @@ export function usePhotoPermissions() {
   const [permissionResponse, requestPermission] = MediaLibrary.usePermissions({
     granularPermissions: ['photo', 'video'],
   });
-  const [status, setStatus] = useState<PermissionStatus>('undetermined');
-  const [isExpoGoRestricted, setIsExpoGoRestricted] = useState(false);
-  const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<PermissionStatus>(
+    isAndroidExpoGo ? 'granted' : 'undetermined',
+  );
+  const [isExpoGoRestricted, setIsExpoGoRestricted] = useState(isAndroidExpoGo);
+  const [onboardingComplete, setOnboardingComplete] = useState<boolean | null>(
+    isAndroidExpoGo ? true : null,
+  );
 
   const checkPermissions = useCallback(async () => {
-    if (isAndroid || isExpoGo) {
-      // Android auto-detection: skip all questions and enter preview mode instantly
+    if (isAndroidExpoGo) {
+      // Android 13+ Expo Go restricts MediaLibrary access: enter preview mode directly
       setIsExpoGoRestricted(true);
       setStatus('granted');
       return;
@@ -44,13 +55,14 @@ export function usePhotoPermissions() {
       const res = await MediaLibrary.getPermissionsAsync(false, ['photo', 'video']);
       setStatus(evaluatePermissionStatus(res));
       setIsExpoGoRestricted(false);
-    } catch (err: any) {
+    } catch {
       setIsExpoGoRestricted(true);
       setStatus('granted');
     }
   }, []);
 
   useEffect(() => {
+    if (isAndroidExpoGo) return;
     if (permissionResponse) {
       setStatus(evaluatePermissionStatus(permissionResponse));
     }
@@ -58,7 +70,7 @@ export function usePhotoPermissions() {
 
   // Load onboarding state from AsyncStorage
   useEffect(() => {
-    if (isAndroid || isExpoGo) {
+    if (isAndroidExpoGo) {
       setOnboardingComplete(true);
       return;
     }
@@ -85,7 +97,7 @@ export function usePhotoPermissions() {
   }, [checkPermissions]);
 
   const requestPhotoPermission = async (): Promise<PermissionStatus> => {
-    if (isAndroid || isExpoGo) {
+    if (isAndroidExpoGo) {
       setStatus('granted');
       return 'granted';
     }
@@ -94,7 +106,7 @@ export function usePhotoPermissions() {
       const newStatus = evaluatePermissionStatus(res);
       setStatus(newStatus);
       return newStatus;
-    } catch (err: any) {
+    } catch {
       setIsExpoGoRestricted(true);
       setStatus('granted');
       return 'granted';

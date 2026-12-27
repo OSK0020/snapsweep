@@ -5,25 +5,14 @@ import { ActionButtonBar } from '../../components/swipe/ActionButtonBar';
 import { CardStack } from '../../components/swipe/CardStack';
 import { EmptyStateView } from '../../components/swipe/EmptyStateView';
 import { TopBar } from '../../components/swipe/TopBar';
-import { ToastSnackbar } from '../../components/ui/ToastSnackbar';
 import { fetchPaginatedPhotos } from '../../services/mediaLibrary';
 import { processAssetHashesAndFindDuplicates } from '../../services/perceptualHash';
 import { useSwipeStore } from '../../store/useSwipeStore';
 
 export default function SwipeScreen() {
-  const {
-    filteredAssets,
-    currentIndex,
-    setAssets,
-    loadMoreAssets,
-    hasNextPage,
-    isLoadingMore,
-    history,
-    undo,
-  } = useSwipeStore();
+  const { filteredAssets, currentIndex, setAssets, loadMoreAssets, hasNextPage, isLoadingMore } =
+    useSwipeStore();
   const [initialLoading, setInitialLoading] = useState(true);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastVisible, setToastVisible] = useState(false);
 
   useEffect(() => {
     async function initSwipeStack() {

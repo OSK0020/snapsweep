@@ -1,6 +1,8 @@
+import { Platform } from 'react-native';
 import {
   executeBatchDelete,
   formatBytes,
+  resolveLazyFileSizes,
   restoreSelectedTrashItems,
   StagedTrashItem,
 } from '../trashService';
@@ -15,8 +17,15 @@ jest.mock('../../db/expoAdapter', () => ({
 }));
 
 jest.mock('expo-media-library', () => ({
+  MediaType: { photo: 'photo', video: 'video' },
   deleteAssetsAsync: jest.fn().mockResolvedValue(true),
-  getAssetInfoAsync: jest.fn().mockResolvedValue({ localUri: 'file:///path' }),
+  getAssetInfoAsync: jest.fn().mockResolvedValue({
+    localUri: 'file:///storage/emulated/0/DCIM/Camera/IMG_001.jpg',
+    uri: 'content://media/external/images/media/101',
+    width: 1080,
+    height: 1920,
+    mediaType: 'photo',
+  }),
 }));
 
 describe('trashService Unit Tests', () => {
@@ -65,5 +74,39 @@ describe('trashService Unit Tests', () => {
     expect(mockDb.runAsync).toHaveBeenCalledWith('DELETE FROM trash_queue WHERE asset_id = ?', [
       'asset_1',
     ]);
+  });
+
+  test('resolveLazyFileSizes resolves Android ph:// placeholder URIs to native localUri', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+
+    try {
+      const staged: StagedTrashItem[] = [
+        {
+          assetId: '101',
+          addedAt: Date.now(),
+          fileSizeBytes: 4200000,
+          reviewed: false,
+          asset: {
+            id: '101',
+            uri: 'ph://101',
+            type: 'photo',
+            width: 1080,
+            height: 1920,
+            creationDate: Date.now(),
+            modificationDate: Date.now(),
+            fileSizeBytes: 4200000,
+            isScreenshot: false,
+            isFavoriteNative: false,
+            albumIds: [],
+          },
+        },
+      ];
+
+      const resolved = await resolveLazyFileSizes(staged);
+      expect(resolved[0].asset?.uri).toBe('file:///storage/emulated/0/DCIM/Camera/IMG_001.jpg');
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+    }
   });
 });

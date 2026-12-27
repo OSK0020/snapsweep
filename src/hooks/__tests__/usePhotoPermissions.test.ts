@@ -1,5 +1,6 @@
+import { ExecutionEnvironment } from 'expo-constants';
 import * as MediaLibrary from 'expo-media-library';
-import { evaluatePermissionStatus } from '../usePhotoPermissions';
+import { evaluatePermissionStatus, isAndroidExpoGoEnvironment } from '../usePhotoPermissions';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -52,5 +53,25 @@ describe('evaluatePermissionStatus', () => {
       accessPrivileges: 'none',
     };
     expect(evaluatePermissionStatus(mockResponse)).toBe('denied');
+  });
+});
+
+describe('isAndroidExpoGoEnvironment', () => {
+  it('returns true only on Android running inside Expo Go (StoreClient)', () => {
+    expect(isAndroidExpoGoEnvironment('android', ExecutionEnvironment.StoreClient)).toBe(true);
+  });
+
+  it('returns false on iOS running inside Expo Go (full iOS gallery access)', () => {
+    expect(isAndroidExpoGoEnvironment('ios', ExecutionEnvironment.StoreClient)).toBe(false);
+  });
+
+  it('returns false on Android standalone / bare APK builds', () => {
+    expect(isAndroidExpoGoEnvironment('android', ExecutionEnvironment.Standalone)).toBe(false);
+    expect(isAndroidExpoGoEnvironment('android', ExecutionEnvironment.Bare)).toBe(false);
+  });
+
+  it('returns false on iOS standalone builds and web', () => {
+    expect(isAndroidExpoGoEnvironment('ios', ExecutionEnvironment.Standalone)).toBe(false);
+    expect(isAndroidExpoGoEnvironment('web', ExecutionEnvironment.Bare)).toBe(false);
   });
 });

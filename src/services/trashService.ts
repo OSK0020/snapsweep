@@ -56,20 +56,39 @@ export async function resolveLazyFileSizes(items: StagedTrashItem[]): Promise<St
 
   for (let i = 0; i < resolvedItems.length; i++) {
     const item = resolvedItems[i];
-    if (!item.fileSizeBytes || item.fileSizeBytes === 2500000) {
+    const needsSize = !item.fileSizeBytes || item.fileSizeBytes === 2500000;
+    const needsAndroidUri =
+      Platform.OS === 'android' && Boolean(item.asset?.uri?.startsWith('ph://'));
+
+    if (needsSize || needsAndroidUri) {
       try {
         const info = await MediaLibrary.getAssetInfoAsync(item.assetId);
-        const realSize = (info as any).localUri ? 3200000 : item.fileSizeBytes || 2500000;
+        const resolvedUri = info.localUri || info.uri;
 
-        item.fileSizeBytes = realSize;
-        if (item.asset) {
-          item.asset.fileSizeBytes = realSize;
+        if (item.asset && resolvedUri) {
+          item.asset = {
+            ...item.asset,
+            uri: resolvedUri,
+            width: info.width || item.asset.width,
+            height: info.height || item.asset.height,
+            type: info.mediaType === MediaLibrary.MediaType.video ? 'video' : item.asset.type,
+            durationSec: info.duration ? Math.round(info.duration) : item.asset.durationSec,
+          };
         }
 
-        await db.runAsync('UPDATE trash_queue SET file_size_bytes = ? WHERE asset_id = ?', [
-          realSize,
-          item.assetId,
-        ]);
+        if (needsSize) {
+          const realSize = (info as any).localUri ? 3200000 : item.fileSizeBytes || 2500000;
+
+          item.fileSizeBytes = realSize;
+          if (item.asset) {
+            item.asset.fileSizeBytes = realSize;
+          }
+
+          await db.runAsync('UPDATE trash_queue SET file_size_bytes = ? WHERE asset_id = ?', [
+            realSize,
+            item.assetId,
+          ]);
+        }
       } catch (err) {
         console.warn('Failed to resolve asset info size:', err);
       }

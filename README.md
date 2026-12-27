@@ -21,21 +21,30 @@ This application was created out of personal frustration with commercial gallery
 
 ## 📲 How to Install & Run on Your Phone (Free)
 
-Due to Apple requiring an Apple Developer Account (**$99/year**) to distribute standalone iOS apps outside the App Store, this app is deployed via **Expo Cloud & Expo Go**. This allows anyone to install and run this native app on **both iOS and Android 100% free of charge!**
+### 🤖 Android — Standalone APK (Full Native Gallery Access)
 
-### Step-by-Step Setup:
+Because Google restricts photo library access inside Expo Go on Android 13+, Android users should install the **standalone APK** directly (100% free, no Google Play needed, full native gallery & batch delete access):
 
-1. **Install Expo Go** on your device:
+1. Open the EAS Build download page on your Android phone (or scan its QR code):
+   - 📦 [Download Latest Android APK (EAS Build)](https://expo.dev/accounts/oske/projects/photo-declutter-app/builds/a70243b0-19f4-4167-9802-a86bcfc6a78c)
+2. Download the `.apk` file and tap it to install (approve **"Install unknown apps"** when prompted once).
+3. Open **Photo Declutter**, grant photo & video permissions, and enjoy full decluttering!
+
+### 🍏 iPhone (iOS) — Expo Go (Full Native Gallery Access)
+
+Due to Apple requiring an Apple Developer Account (**$99/year**) to distribute standalone iOS apps outside the App Store, iOS users run the app via **Expo Go** (100% free, with full native iOS photo library access):
+
+1. **Install Expo Go** on your iPhone:
    - 🍏 [Expo Go on App Store (iOS)](https://apps.apple.com/app/expo-go/id982107779)
-   - 🤖 [Expo Go on Google Play (Android)](https://play.google.com/store/apps/details?id=host.exp.exponent)
-
-2. **Scan the Universal QR Code** below using your phone's camera (or open the deep-link [`exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267`](exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267)):
+2. **Scan the QR Code** below using your iPhone's camera (or open the deep-link [`exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267`](exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267)):
 
 <p align="center">
   <img src="./assets/images/expo-qr-code.png" alt="Scan Expo Go QR Code" width="280" />
 </p>
 
-3. **Enjoy Decluttering!** The app will load directly inside Expo Go with full native gallery permissions.
+3. **Enjoy Decluttering!** Grant photo library access when prompted and start swiping.
+
+> **Note:** Android users who open the Expo Go link will see **Preview Mode** (sample photos). Use the **Android APK** above for full real gallery access.
 
 ---
 
@@ -75,7 +84,7 @@ npm install
 # Start local Expo dev server
 npx expo start
 
-# Run unit test suite (19/19 tests passing)
+# Run unit test suite (43/43 tests passing)
 npm run test
 
 # Run ESLint check
