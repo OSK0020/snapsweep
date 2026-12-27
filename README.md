@@ -23,11 +23,16 @@ This application was created out of personal frustration with commercial gallery
 
 ### 🤖 Android — Standalone APK (Full Native Gallery Access)
 
-Because Google restricts photo library access inside Expo Go on Android 13+, Android users should install the **standalone APK** directly (100% free, no Google Play needed, full native gallery & batch delete access):
+Because Google restricts photo library access inside Expo Go on Android 13+, Android users should install the **standalone APK** directly (100% free, no Expo login or Google Play needed, full native gallery & batch delete access):
 
-1. Open the EAS Build download page on your Android phone (or scan its QR code):
-   - 📦 [Download Latest Android APK (EAS Build)](https://expo.dev/accounts/oske/projects/photo-declutter-app/builds/110deedd-78ac-4696-bf52-7fb943cf11c4)
-2. Download the `.apk` file and tap it to install (approve **"Install unknown apps"** when prompted once).
+1. Download the `.apk` directly on your Android phone (or scan the QR code below):
+   - 📦 **[Direct Download SnapSweep.apk](https://expo.dev/artifacts/eas/Vnoa0atgG3MXDG4w6Wb1KSnUAXJEuGHePqKGMMCfRWg.apk)**
+
+<p align="center">
+  <img src="./assets/images/android-apk-qr-code.png" alt="Scan to Download Android APK" width="240" />
+</p>
+
+2. Tap the downloaded `.apk` file to install (approve **"Install unknown apps"** when prompted once).
 3. Open **SnapSweep**, grant photo & video permissions, and enjoy full decluttering!
 
 ### 🍏 iPhone (iOS) — Expo Go (Full Native Gallery Access)
@@ -36,10 +41,10 @@ Due to Apple requiring an Apple Developer Account (**$99/year**) to distribute s
 
 1. **Install Expo Go** on your iPhone:
    - 🍏 [Expo Go on App Store (iOS)](https://apps.apple.com/app/expo-go/id982107779)
-2. **Scan the QR Code** below using your iPhone's camera (or open the deep-link [`exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267`](exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267)):
+2. **Scan the QR Code** below using your iPhone's camera (or open the deep-link [`exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267?runtime-version=exposdk:54.0.0&channel-name=preview`](exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267?runtime-version=exposdk:54.0.0&channel-name=preview)):
 
 <p align="center">
-  <img src="./assets/images/expo-qr-code.png" alt="Scan Expo Go QR Code" width="280" />
+  <img src="./assets/images/expo-qr-code.png" alt="Scan Expo Go QR Code" width="240" />
 </p>
 
 3. **Enjoy Decluttering!** Grant photo library access when prompted and start swiping.
