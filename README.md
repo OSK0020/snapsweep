@@ -1,8 +1,8 @@
 # 📱 SnapSweep — Private & Unlimited Gallery Manager
 
-![Expo SDK 54](https://img.shields.io/badge/Expo-SDK%2054-000000?style=for-the-badge&logo=expo)
-![React Native](https://img.shields.io/badge/React_Native-0.81-61DAFB?style=for-the-badge&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript)
+![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000000?style=for-the-badge&logo=expo)
+![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?style=for-the-badge&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript)
 ![Offline First](https://img.shields.io/badge/100%25-Offline%20%26%20Private-10B981?style=for-the-badge)
 
 A high-performance, gesture-driven mobile application for decluttering your phone's photo library, managing albums, sorting by calendar timeline, and recovering gigabytes of storage space.
@@ -41,7 +41,7 @@ Due to Apple requiring an Apple Developer Account (**$99/year**) to distribute s
 
 1. **Install Expo Go** on your iPhone:
    - 🍏 [Expo Go on App Store (iOS)](https://apps.apple.com/app/expo-go/id982107779)
-2. **Scan the QR Code** below using your iPhone's camera (or open the deep-link [`exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267?runtime-version=exposdk:54.0.0&channel-name=preview`](exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267?runtime-version=exposdk:54.0.0&channel-name=preview)):
+2. **Scan the QR Code** below using your iPhone's camera (or open the deep-link [`exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267?runtime-version=exposdk:58.0.0&channel-name=preview`](exp://u.expo.dev/95098d4a-e671-4afa-b5d3-20ad9ab4a267?runtime-version=exposdk:58.0.0&channel-name=preview)):
 
 <p align="center">
   <img src="./assets/images/expo-qr-code.png" alt="Scan Expo Go QR Code" width="240" />

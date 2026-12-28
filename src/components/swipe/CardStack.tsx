@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   heartOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 20,

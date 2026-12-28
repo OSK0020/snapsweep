@@ -16,7 +16,7 @@ jest.mock('../../db/expoAdapter', () => ({
   getExpoDatabase: jest.fn().mockImplementation(() => Promise.resolve(mockDb)),
 }));
 
-jest.mock('expo-media-library', () => ({
+jest.mock('expo-media-library/legacy', () => ({
   MediaType: { photo: 'photo', video: 'video' },
   deleteAssetsAsync: jest.fn().mockResolvedValue(true),
   getAssetInfoAsync: jest.fn().mockResolvedValue({

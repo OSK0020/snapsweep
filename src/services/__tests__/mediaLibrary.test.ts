@@ -1,4 +1,4 @@
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import { isScreenshotHeuristic, mapMediaAsset } from '../mediaLibrary';
 
 describe('MediaLibrary Service Unit Tests', () => {

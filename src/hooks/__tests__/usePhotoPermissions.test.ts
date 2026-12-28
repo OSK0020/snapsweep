@@ -1,5 +1,5 @@
 import { ExecutionEnvironment } from 'expo-constants';
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import { evaluatePermissionStatus, isAndroidExpoGoEnvironment } from '../usePhotoPermissions';
 
 jest.mock('@react-native-async-storage/async-storage', () =>

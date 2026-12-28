@@ -9,9 +9,12 @@ jest.mock('expo-symbols', () => ({
   SymbolView: 'SymbolView',
 }));
 jest.mock('react-native-reanimated', () => {
-  const Reanimated = require('react-native-reanimated/mock');
-  Reanimated.default.call = () => {};
-  return Reanimated;
+  const { View } = require('react-native');
+  return {
+    __esModule: true,
+    default: { View, call: () => {} },
+    FadeIn: { duration: () => ({}) },
+  };
 });
 
 describe('Collapsible Component', () => {
