@@ -39,7 +39,12 @@ export default function CompareScreen() {
       const photoMap = new Map(allPhotosResult.assets.map((a) => [a.id, a]));
 
       const loaded: LoadedDuplicatePair[] = rows.map((row: DuplicateGroupRow) => {
-        const ids: string[] = JSON.parse(row.asset_ids || '[]');
+        let ids: string[] = [];
+        try {
+          ids = JSON.parse(row.asset_ids || '[]');
+        } catch {
+          ids = [];
+        }
         const assetA = photoMap.get(ids[0]) || null;
         const assetB = photoMap.get(ids[1]) || null;
         return { group: row, assetA, assetB };
@@ -58,20 +63,24 @@ export default function CompareScreen() {
   }, [loadDuplicateGroups]);
 
   const resolvePair = async (groupId: string, keepAssetId: string, trashAssetId: string | null) => {
-    const db = await getExpoDatabase();
+    try {
+      const db = await getExpoDatabase();
 
-    // Mark duplicate group resolved in SQLite
-    await db.runAsync('UPDATE duplicate_groups SET resolved = 1 WHERE group_id = ?', [groupId]);
+      // Mark duplicate group resolved in SQLite
+      await db.runAsync('UPDATE duplicate_groups SET resolved = 1 WHERE group_id = ?', [groupId]);
 
-    // If a trash asset was chosen, stage it in trash_queue
-    if (trashAssetId) {
-      await db.runAsync(
-        'INSERT OR REPLACE INTO trash_queue (asset_id, added_at, file_size_bytes, reviewed) VALUES (?, ?, ?, ?)',
-        [trashAssetId, Date.now(), 2500000, 0],
-      );
+      // If a trash asset was chosen, stage it in trash_queue
+      if (trashAssetId) {
+        await db.runAsync(
+          'INSERT OR REPLACE INTO trash_queue (asset_id, added_at, file_size_bytes, reviewed) VALUES (?, ?, ?, ?)',
+          [trashAssetId, Date.now(), 2500000, 0],
+        );
+      }
+
+      setPairs((prev) => prev.filter((p) => p.group.group_id !== groupId));
+    } catch (err) {
+      console.error('Failed to resolve duplicate pair:', err);
     }
-
-    setPairs((prev) => prev.filter((p) => p.group.group_id !== groupId));
   };
 
   const renderPairItem = ({ item }: { item: LoadedDuplicatePair }) => {
@@ -184,8 +193,8 @@ export default function CompareScreen() {
           <Text style={styles.emptyEmoji}>✨</Text>
           <Text style={styles.emptyTitle}>No Duplicates Found</Text>
           <Text style={styles.emptySub}>
-            Photo Declutter processes your library in the background. Swipe more photos to run
-            duplicate detection!
+            SnapSweep processes your library in the background. Swipe more photos to run duplicate
+            detection!
           </Text>
         </View>
       ) : (

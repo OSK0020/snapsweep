@@ -15,12 +15,14 @@ export default function SwipeScreen() {
   const [initialLoading, setInitialLoading] = useState(true);
 
   useEffect(() => {
+    let hashTimer: ReturnType<typeof setTimeout> | null = null;
+
     async function initSwipeStack() {
       try {
         const result = await fetchPaginatedPhotos(50);
         setAssets(result.assets, result.endCursor, result.hasNextPage);
 
-        setTimeout(() => {
+        hashTimer = setTimeout(() => {
           processAssetHashesAndFindDuplicates(result.assets).catch(() => {});
         }, 1000);
       } catch (err) {
@@ -31,6 +33,10 @@ export default function SwipeScreen() {
     }
 
     initSwipeStack();
+
+    return () => {
+      if (hashTimer) clearTimeout(hashTimer);
+    };
   }, [setAssets]);
 
   // Windowed Pagination: Auto-fetch next page of photos when approaching end of loaded stack

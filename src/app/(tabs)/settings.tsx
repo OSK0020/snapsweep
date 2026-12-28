@@ -125,8 +125,10 @@ export default function SettingsScreen() {
         {/* About App */}
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>About</Text>
-          <Text style={styles.infoText}>Photo Declutter App • Version 1.0.0</Text>
-          <Text style={styles.subInfoText}>100% Offline • Expo Go SDK 54 Compatible</Text>
+          <Text style={styles.infoText}>SnapSweep • Version 1.0.0</Text>
+          <Text style={styles.subInfoText}>
+            100% Offline • Android & iOS Private Gallery Cleaner
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>

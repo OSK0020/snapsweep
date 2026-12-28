@@ -115,7 +115,7 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
 
   swipeRight: async (asset: PhotoAsset) => {
     const { currentIndex, sessionId, stats, history } = get();
-    const actionId = `swipe_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+    const actionId = `swipe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
     const actionRow: SwipeActionRow = {
       id: actionId,
@@ -126,20 +126,24 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
       undone: 0,
     };
 
-    const db = await getExpoDatabase();
-    await db.runAsync(
-      'INSERT INTO swipe_actions (id, asset_id, action, session_id, timestamp, undone) VALUES (?, ?, ?, ?, ?, ?)',
-      [
-        actionRow.id,
-        actionRow.asset_id,
-        actionRow.action,
-        actionRow.session_id,
-        actionRow.timestamp,
-        actionRow.undone,
-      ],
-    );
+    try {
+      const db = await getExpoDatabase();
+      await db.runAsync(
+        'INSERT INTO swipe_actions (id, asset_id, action, session_id, timestamp, undone) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          actionRow.id,
+          actionRow.asset_id,
+          actionRow.action,
+          actionRow.session_id,
+          actionRow.timestamp,
+          actionRow.undone,
+        ],
+      );
 
-    await updateDailyStats(db, 'keep', 0);
+      await updateDailyStats(db, 'keep', 0);
+    } catch (err) {
+      console.warn('Failed to persist swipeRight action:', err);
+    }
 
     set({
       currentIndex: currentIndex + 1,
@@ -161,7 +165,7 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
 
   swipeLeft: async (asset: PhotoAsset) => {
     const { currentIndex, sessionId, stats, history } = get();
-    const actionId = `swipe_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+    const actionId = `swipe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
     const actionRow: SwipeActionRow = {
       id: actionId,
@@ -172,32 +176,36 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
       undone: 0,
     };
 
-    const db = await getExpoDatabase();
-    await db.runAsync(
-      'INSERT INTO swipe_actions (id, asset_id, action, session_id, timestamp, undone) VALUES (?, ?, ?, ?, ?, ?)',
-      [
-        actionRow.id,
-        actionRow.asset_id,
-        actionRow.action,
-        actionRow.session_id,
-        actionRow.timestamp,
-        actionRow.undone,
-      ],
-    );
+    try {
+      const db = await getExpoDatabase();
+      await db.runAsync(
+        'INSERT INTO swipe_actions (id, asset_id, action, session_id, timestamp, undone) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          actionRow.id,
+          actionRow.asset_id,
+          actionRow.action,
+          actionRow.session_id,
+          actionRow.timestamp,
+          actionRow.undone,
+        ],
+      );
 
-    const trashRow: TrashQueueRow = {
-      asset_id: asset.id,
-      added_at: Date.now(),
-      file_size_bytes: asset.fileSizeBytes || 2500000,
-      reviewed: 0,
-    };
+      const trashRow: TrashQueueRow = {
+        asset_id: asset.id,
+        added_at: Date.now(),
+        file_size_bytes: asset.fileSizeBytes || 2500000,
+        reviewed: 0,
+      };
 
-    await db.runAsync(
-      'INSERT OR REPLACE INTO trash_queue (asset_id, added_at, file_size_bytes, reviewed) VALUES (?, ?, ?, ?)',
-      [trashRow.asset_id, trashRow.added_at, trashRow.file_size_bytes, trashRow.reviewed],
-    );
+      await db.runAsync(
+        'INSERT OR REPLACE INTO trash_queue (asset_id, added_at, file_size_bytes, reviewed) VALUES (?, ?, ?, ?)',
+        [trashRow.asset_id, trashRow.added_at, trashRow.file_size_bytes, trashRow.reviewed],
+      );
 
-    await updateDailyStats(db, 'trash', 0);
+      await updateDailyStats(db, 'trash', 0);
+    } catch (err) {
+      console.warn('Failed to persist swipeLeft action:', err);
+    }
 
     set({
       currentIndex: currentIndex + 1,
@@ -233,7 +241,7 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
     const updatedAsset = { ...asset, isFavoriteNative: isFav };
     const updatedFiltered = filteredAssets.map((a) => (a.id === asset.id ? updatedAsset : a));
 
-    const actionId = `swipe_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+    const actionId = `swipe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const actionRow: SwipeActionRow = {
       id: actionId,
       asset_id: asset.id,
@@ -243,20 +251,24 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
       undone: 0,
     };
 
-    const db = await getExpoDatabase();
-    await db.runAsync(
-      'INSERT INTO swipe_actions (id, asset_id, action, session_id, timestamp, undone) VALUES (?, ?, ?, ?, ?, ?)',
-      [
-        actionRow.id,
-        actionRow.asset_id,
-        actionRow.action,
-        actionRow.session_id,
-        actionRow.timestamp,
-        actionRow.undone,
-      ],
-    );
+    try {
+      const db = await getExpoDatabase();
+      await db.runAsync(
+        'INSERT INTO swipe_actions (id, asset_id, action, session_id, timestamp, undone) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          actionRow.id,
+          actionRow.asset_id,
+          actionRow.action,
+          actionRow.session_id,
+          actionRow.timestamp,
+          actionRow.undone,
+        ],
+      );
 
-    await updateDailyStats(db, 'favorite', 0);
+      await updateDailyStats(db, 'favorite', 0);
+    } catch (err) {
+      console.warn('Failed to persist favorite action:', err);
+    }
 
     set({
       filteredAssets: updatedFiltered,
@@ -282,20 +294,24 @@ export const useSwipeStore = create<SwipeStoreState>((set, get) => ({
     const lastItem = history[history.length - 1];
     const newHistory = history.slice(0, -1);
 
-    const db = await getExpoDatabase();
-    await db.runAsync('UPDATE swipe_actions SET undone = 1 WHERE id = ?', [lastItem.action.id]);
+    try {
+      const db = await getExpoDatabase();
+      await db.runAsync('UPDATE swipe_actions SET undone = 1 WHERE id = ?', [lastItem.action.id]);
 
-    if (lastItem.action.action === 'trash') {
-      await db.runAsync('DELETE FROM trash_queue WHERE asset_id = ?', [lastItem.asset.id]);
-    } else if (lastItem.action.action === 'favorite' && Platform.OS !== 'web') {
-      const mediaLib = MediaLibrary as any;
-      if (typeof mediaLib.setFavoriteAsync === 'function') {
-        try {
-          await mediaLib.setFavoriteAsync(lastItem.asset.id, false);
-        } catch (err) {
-          console.warn('Native favorite undo failed:', err);
+      if (lastItem.action.action === 'trash') {
+        await db.runAsync('DELETE FROM trash_queue WHERE asset_id = ?', [lastItem.asset.id]);
+      } else if (lastItem.action.action === 'favorite' && Platform.OS !== 'web') {
+        const mediaLib = MediaLibrary as any;
+        if (typeof mediaLib.setFavoriteAsync === 'function') {
+          try {
+            await mediaLib.setFavoriteAsync(lastItem.asset.id, false);
+          } catch (err) {
+            console.warn('Native favorite undo failed:', err);
+          }
         }
       }
+    } catch (err) {
+      console.warn('Failed to persist undo action:', err);
     }
 
     const restoredIndex = Math.max(0, lastItem.previousIndex);
