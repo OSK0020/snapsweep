@@ -26,7 +26,7 @@ This application was created out of personal frustration with commercial gallery
 Because Google restricts photo library access inside Expo Go on Android 13+, Android users should install the **standalone APK** directly (100% free, no Expo login or Google Play needed, full native gallery & batch delete access):
 
 1. Download the `.apk` directly on your Android phone (or scan the QR code below):
-   - 📦 **[Direct Download SnapSweep.apk](https://expo.dev/artifacts/eas/Vnoa0atgG3MXDG4w6Wb1KSnUAXJEuGHePqKGMMCfRWg.apk)**
+   - 📦 **[Direct Download SnapSweep.apk](https://expo.dev/artifacts/eas/054ONrP3VWs2xBbElD9-j7J5_tzNbTRUOTJusp7190E.apk)**
 
 <p align="center">
   <img src="./assets/images/android-apk-qr-code.png" alt="Scan to Download Android APK" width="240" />
