@@ -32,9 +32,8 @@ export function evaluatePermissionStatus(
 }
 
 export function usePhotoPermissions() {
-  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions({
-    granularPermissions: ['photo', 'video'],
-  });
+  const [permissionResponse, setPermissionResponse] =
+    useState<MediaLibrary.PermissionResponse | null>(null);
   const [status, setStatus] = useState<PermissionStatus>(
     isAndroidExpoGo ? 'granted' : 'undetermined',
   );
@@ -53,6 +52,7 @@ export function usePhotoPermissions() {
 
     try {
       const res = await MediaLibrary.getPermissionsAsync(false, ['photo', 'video']);
+      setPermissionResponse(res);
       setStatus(evaluatePermissionStatus(res));
       setIsExpoGoRestricted(false);
     } catch {
@@ -61,12 +61,10 @@ export function usePhotoPermissions() {
     }
   }, []);
 
+  // Check permissions on initial mount (never calls native MediaLibrary on Android Expo Go)
   useEffect(() => {
-    if (isAndroidExpoGo) return;
-    if (permissionResponse) {
-      setStatus(evaluatePermissionStatus(permissionResponse));
-    }
-  }, [permissionResponse]);
+    checkPermissions();
+  }, [checkPermissions]);
 
   // Load onboarding state from AsyncStorage
   useEffect(() => {
@@ -102,7 +100,8 @@ export function usePhotoPermissions() {
       return 'granted';
     }
     try {
-      const res = await requestPermission();
+      const res = await MediaLibrary.requestPermissionsAsync(false, ['photo', 'video']);
+      setPermissionResponse(res);
       const newStatus = evaluatePermissionStatus(res);
       setStatus(newStatus);
       return newStatus;
